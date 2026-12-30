@@ -11,7 +11,7 @@ from apps.accounts.tests.test_auth import auth_client
 from apps.bookings.models import Booking
 from apps.marketplace.models import Session
 
-NO_STRIPE = override_settings(STRIPE_SECRET_KEY="")
+NO_STRIPE = override_settings(STRIPE_SECRET_KEY="", PAYMENT_PROVIDER="stripe")
 
 # Tests never touch MinIO: local file storage + plain static storage
 TEST_STORAGES = {

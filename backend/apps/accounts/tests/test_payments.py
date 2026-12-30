@@ -18,7 +18,7 @@ STORAGES = {
 }
 
 
-@override_settings(STORAGES=STORAGES, STRIPE_SECRET_KEY="sk_test_dummy", STRIPE_WEBHOOK_SECRET="whsec_dummy")
+@override_settings(STORAGES=STORAGES, STRIPE_SECRET_KEY="sk_test_dummy", STRIPE_WEBHOOK_SECRET="whsec_dummy", PAYMENT_PROVIDER="stripe")
 class StripeFlowTests(TestCase):
     def setUp(self):
         self.creator = User.objects.create_user("c@example.com", role=User.Role.CREATOR)
