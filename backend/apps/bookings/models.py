@@ -18,6 +18,9 @@ class Booking(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMED)
     amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))
     stripe_checkout_session_id = models.CharField(max_length=255, blank=True, default="", db_index=True)
+    razorpay_order_id = models.CharField(max_length=255, blank=True, default="", db_index=True)
+    razorpay_payment_id = models.CharField(max_length=255, blank=True, default="")
+    payment_provider = models.CharField(max_length=20, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
@@ -46,4 +49,4 @@ class Booking(models.Model):
     def confirm(self):
         self.status = self.Status.CONFIRMED
         self.amount_paid = self.session.price
-        self.save(update_fields=["status", "amount_paid", "updated_at"])
+        self.save(update_fields=["status", "amount_paid", "razorpay_payment_id", "updated_at"])

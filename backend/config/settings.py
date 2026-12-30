@@ -174,6 +174,16 @@ STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_CURRENCY = env("STRIPE_CURRENCY", "inr").lower()
+
+# ---------------------------------------------------------------------------
+# Razorpay (test mode)
+# ---------------------------------------------------------------------------
+RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", "")
+# Which provider serves paid bookings: "razorpay", "stripe" or "auto" (Razorpay if configured, else Stripe)
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", "auto").lower()
+PAYMENT_CURRENCY = env("PAYMENT_CURRENCY", STRIPE_CURRENCY).lower()
+
 PLATFORM_FEE_PERCENT = env("PLATFORM_FEE_PERCENT", "10")
 
 # ---------------------------------------------------------------------------

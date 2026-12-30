@@ -16,6 +16,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from config.payments import active_payment_provider
+
 from . import oauth, schemas
 from .models import User
 from .serializers import ProfileUpdateSerializer, UserSerializer
@@ -196,6 +198,7 @@ class ConfigView(APIView):
                 "github_enabled": bool(settings.GITHUB_CLIENT_ID and settings.GITHUB_CLIENT_SECRET),
                 "stripe_enabled": bool(settings.STRIPE_SECRET_KEY),
                 "stripe_publishable_key": settings.STRIPE_PUBLISHABLE_KEY,
-                "currency": settings.STRIPE_CURRENCY,
+                "currency": settings.PAYMENT_CURRENCY,
+                "payment_provider": active_payment_provider(),
             }
         )

@@ -16,12 +16,19 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.payments import active_payment_provider
+
 from apps.marketplace.models import Session
 from apps.marketplace.views import ends_at_expression
 
-from . import stripe_service
+from . import razorpay_service, stripe_service
 from .models import Booking
-from .serializers import BookingCreateSerializer, BookingSerializer, CreatorBookingSerializer
+from .serializers import (
+    BookingCreateSerializer,
+    BookingSerializer,
+    CreatorBookingSerializer,
+    RazorpayVerifySerializer,
+)
 
 logger = logging.getLogger("apps.bookings")
 
@@ -100,16 +107,47 @@ class BookingViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
                 raise ValidationError({"detail": "This session is sold out."})
 
             needs_payment = session.price > 0
-            if needs_payment and not settings.STRIPE_SECRET_KEY:
+            provider = active_payment_provider() if needs_payment else None
+            if needs_payment and not provider:
                 return bad_request("Online payments are not configured. Please contact support.", code="payments_unavailable")
             booking = Booking.objects.create(
                 user=request.user,
                 session=session,
                 status=Booking.Status.PENDING if needs_payment else Booking.Status.CONFIRMED,
                 amount_paid=0 if needs_payment else session.price,
+                payment_provider=provider or "",
             )
 
         data = BookingSerializer(booking, context={"request": request}).data
+
+        if booking.status == Booking.Status.PENDING and booking.payment_provider == "razorpay":
+            try:
+                order = razorpay_service.create_order(booking)
+            except razorpay_service.RazorpayNotConfigured:
+                booking.delete()
+                return bad_request("Online payments are not configured. Please contact support.", code="payments_unavailable")
+            except razorpay_service.RazorpayError:
+                booking.cancel()
+                return Response(
+                    {"detail": "Could not start the payment. Please try again.", "code": "payment_failed", "errors": {}},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            booking.razorpay_order_id = order["id"]
+            booking.save(update_fields=["razorpay_order_id", "updated_at"])
+            return Response(
+                {
+                    "booking": data,
+                    "requires_payment": True,
+                    "payment": {
+                        "provider": "razorpay",
+                        "key_id": settings.RAZORPAY_KEY_ID,
+                        "order_id": order["id"],
+                        "amount": order["amount"],
+                        "currency": order["currency"],
+                    },
+                },
+                status=201,
+            )
 
         if booking.status == Booking.Status.PENDING:
             try:
@@ -158,6 +196,33 @@ class BookingViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
                 booking = Booking.objects.select_for_update().get(pk=booking.pk)
                 if booking.status == Booking.Status.PENDING:
                     booking.confirm()
+        return Response(BookingSerializer(booking, context={"request": request}).data)
+
+    @extend_schema(
+        summary="Verify a Razorpay payment and confirm the booking",
+        request=RazorpayVerifySerializer,
+    )
+    @method_decorator(ratelimit(key="user", rate=booking_rate, method="POST", block=True))
+    @action(detail=True, methods=["post"], url_path="verify-payment")
+    def verify_payment(self, request, id=None):
+        booking = self.get_object()
+        if booking.status == Booking.Status.CONFIRMED:
+            return Response(BookingSerializer(booking, context={"request": request}).data)
+        serializer = RazorpayVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        payload = serializer.validated_data
+        if not booking.razorpay_order_id or payload["razorpay_order_id"] != booking.razorpay_order_id:
+            return bad_request("This payment does not belong to this booking.", code="payment_mismatch")
+        if not razorpay_service.verify_signature(
+            payload["razorpay_order_id"], payload["razorpay_payment_id"], payload["razorpay_signature"]
+        ):
+            logger.warning("Invalid Razorpay signature for booking %s", booking.id)
+            return bad_request("Payment verification failed.", code="payment_invalid")
+        with transaction.atomic():
+            booking = Booking.objects.select_for_update().get(pk=booking.pk)
+            if booking.status == Booking.Status.PENDING:
+                booking.razorpay_payment_id = payload["razorpay_payment_id"]
+                booking.confirm()
         return Response(BookingSerializer(booking, context={"request": request}).data)
 
     @extend_schema(summary="Mark a cancelled checkout as cancelled")

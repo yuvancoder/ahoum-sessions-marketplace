@@ -6,14 +6,28 @@ import { PageSpinner } from "../components/Skeletons";
 
 const PENDING_BOOKING_KEY = "ahoum.pendingBookingId";
 
-/** Stripe returns here after checkout. We verify the payment (fallback for webhooks). */
+/**
+ * Payment result page.
+ * - Razorpay: the SPA verified the signature first, then lands here with ?payment=razorpay&booking=<id>.
+ * - Stripe: returns with ?checkout_session_id=… and we verify the payment (fallback for webhooks).
+ */
 export default function BookingSuccess() {
   const [params] = useSearchParams();
   const [booking, setBooking] = useState(null);
   const [state, setState] = useState("verifying");
 
   useEffect(() => {
-    const bookingId = sessionStorage.getItem(PENDING_BOOKING_KEY);
+    const bookingId = params.get("payment") === "razorpay" ? params.get("booking") : sessionStorage.getItem(PENDING_BOOKING_KEY);
+    if (params.get("payment") === "razorpay" && bookingId) {
+      bookingsApi
+        .get(bookingId)
+        .then(({ data }) => {
+          setBooking(data);
+          setState(data.status === "confirmed" ? "confirmed" : "pending");
+        })
+        .catch(() => setState("unknown"));
+      return;
+    }
     if (!params.get("checkout_session_id") || !bookingId) {
       setState("unknown");
       return;
@@ -57,7 +71,7 @@ export default function BookingSuccess() {
             <h1 className="mt-6 text-2xl font-semibold">{state === "pending" ? "Payment processing" : "Thanks for your payment"}</h1>
             <p className="mt-2 text-sm text-ink-muted">
               {state === "pending"
-                ? "Stripe is still processing your payment. It will appear in your bookings shortly."
+                ? "Your payment is still being processed. It will appear in your bookings shortly."
                 : "We could not find the booking in this browser. Check My bookings for the latest status."}
             </p>
           </>

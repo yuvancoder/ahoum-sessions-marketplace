@@ -11,7 +11,7 @@ Built for the Ahoum SpiritualTech Full-Stack Developer Intern assignment.
 | Database | PostgreSQL 16 |
 | Auth | Google (ID token) + GitHub (OAuth authorization-code flow) → **JWT** access/refresh issued by Django |
 | Storage | MinIO (S3 compatible) via `django-storages` |
-| Payments | Stripe Checkout (test mode) + signed webhooks |
+| Payments | **Razorpay Checkout** or **Stripe Checkout** (test mode), selectable via `PAYMENT_PROVIDER` |
 | Infra | Docker Compose: `nginx` reverse proxy, `frontend`, `backend`, `db`, `minio` |
 
 ---
@@ -28,12 +28,15 @@ Built for the Ahoum SpiritualTech Full-Stack Developer Intern assignment.
 - **Creator dashboard**: KPI cards (upcoming sessions, bookings, attendees, revenue), session management (create / edit / cancel), per-session attendee list and recent bookings table.
 
 ### Bonus
-- **Stripe payments (test mode)**: paid sessions go through Stripe Checkout; bookings confirm via **signed webhook** (`checkout.session.completed`) or a fallback `confirm-payment` call on the success page, so it works even without a public webhook URL.
+- **Payments (test mode)**, two providers, chosen by `PAYMENT_PROVIDER` (`razorpay` | `stripe` | `auto`):
+  - **Razorpay Checkout** (default when keys are present): the backend creates an **Order**, the SPA opens Razorpay Checkout, and the backend confirms the booking only after verifying the **HMAC-SHA256 signature** (`order_id|payment_id`) — a tampered or foreign payment is rejected.
+  - **Stripe Checkout**: bookings confirm via **signed webhook** (`checkout.session.completed`) or a fallback `confirm-payment` call on the success page, so it works even without a public webhook URL.
+  - If the user closes the payment window, the pending booking is cancelled and the seat released.
 - **MinIO / S3 uploads**: avatars and session covers are stored in a MinIO bucket and served through Nginx (`/minio-media/<bucket>/…`). 5 MB limit and image-type validation.
 - **Rate limiting** on sensitive endpoints: OAuth login/callback, booking creation and file uploads — DRF throttles **plus** `django-ratelimit`, backed by a **shared database cache** so limits apply across all Gunicorn workers.
 
 ### Engineering quality
-- **41 backend tests** (auth, roles, CRUD ownership, booking rules, capacity, scopes, payments, webhooks, rate-limit-friendly design).
+- **49 backend tests** (auth, roles, CRUD ownership, booking rules, capacity, scopes, payments, webhooks, rate-limit-friendly design).
 - OpenAPI 3 schema + Swagger UI at `/api/docs/`.
 - Consistent JSON error shape `{"detail": "...", "errors": {field: [...]}}`; HTTP 429 for throttling.
 - Health endpoint `/api/health/`, container healthchecks, log rotation, idempotent seeding.
@@ -56,6 +59,7 @@ flowchart LR
     Google["Google OAuth"]
     GitHub["GitHub OAuth"]
     Stripe["Stripe Checkout"]
+    Razorpay["Razorpay Checkout"]
 
     Browser -->|"/ (pages, assets)"| Nginx
     Browser -->|"/api/* JSON + JWT"| Nginx
@@ -70,6 +74,8 @@ flowchart LR
     GitHub -->|"code → /api/auth/github/callback"| Nginx
     Browser -->|"checkout"| Stripe
     Stripe -->|"webhook"| Nginx
+    Browser -->|"order + checkout"| Razorpay
+    Razorpay -.->|"payment_id + signature (verified by BE)"| Browser
 ```
 
 **Request routing (single origin, so no CORS pain in the browser):**
@@ -172,7 +178,10 @@ Every variable lives in [`.env.example`](.env.example) with comments. Summary:
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Enables GitHub login | – |
 | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` | Enables Stripe (test mode) | – |
 | `STRIPE_WEBHOOK_SECRET` | Verifies Stripe webhooks | – |
-| `STRIPE_CURRENCY` | Checkout currency | `inr` |
+| `STRIPE_CURRENCY` | Stripe checkout currency | `inr` |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Enables Razorpay (test mode, `rzp_test_…`) | – |
+| `PAYMENT_PROVIDER` | `razorpay`, `stripe` or `auto` | `auto` |
+| `PAYMENT_CURRENCY` | Razorpay order currency | `inr` |
 | `MINIO_ROOT_USER` / `_PASSWORD`, `MINIO_BUCKET` | Object storage | `minioadmin`, `ahoum-media` |
 | `MEDIA_PUBLIC_URL` | Public media URL prefix | `http://localhost/minio-media/ahoum-media/` |
 | `MAX_UPLOAD_MB` | Upload size limit | `5` |
@@ -221,7 +230,28 @@ For production, change `BACKEND_PUBLIC_URL`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGI
 
 ---
 
-## Stripe payments (test mode)
+## Payments (test mode)
+
+### Razorpay (recommended in India)
+
+1. Create an account at [razorpay.com](https://razorpay.com) and make sure **Test mode** is on (toggle in the dashboard header).
+2. Go to **Account & Settings → API Keys → Generate Test Key**.
+3. Put both values in `.env`:
+
+   ```env
+   RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxx
+   RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxxxxxx
+   PAYMENT_PROVIDER=auto   # Razorpay is used whenever its keys are present
+   ```
+
+4. Restart: `docker compose up -d --force-recreate backend`. The session page now shows "Secure checkout via Razorpay".
+
+Flow: `POST /api/bookings/` → backend creates a Razorpay **Order** (amount in paise) and returns only the **public** key id + order id → SPA opens Razorpay Checkout → on success the SPA calls `POST /api/bookings/{id}/verify-payment/` with `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature` → the backend recomputes `HMAC_SHA256(order_id + "|" + payment_id, key_secret)` and confirms the booking only if it matches. The key secret never leaves the server. No webhook setup is needed for the demo.
+
+Pay with test UPI (e.g. `success@razorpay`) or a test card (`4111 1111 1111 1111`, any future expiry, any CVV).
+
+### Stripe (alternative)
+
 
 1. Create a free account at [stripe.com](https://stripe.com) and switch to **Test mode**.
 2. Copy the keys from [Dashboard → Developers → API keys](https://dashboard.stripe.com/test/apikeys):
@@ -244,7 +274,7 @@ For production, change `BACKEND_PUBLIC_URL`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGI
 
 Pay with test card `4242 4242 4242 4242`, any future expiry and any CVC.
 
-> Free sessions (`price = 0`) are booked instantly without Stripe. Paid sessions return `400 payments_unavailable` if Stripe isn't configured.
+> Free sessions (`price = 0`) are booked instantly without a payment provider. Paid sessions return `400 payments_unavailable` when no provider is configured.
 
 ---
 
@@ -282,7 +312,7 @@ Paste the access token into Swagger's **Authorize** button.
 1. **Browse** — open http://localhost. Search "sound", filter by *Sound Healing*, sort by price.
 2. **Sign in** — click *Sign in* → *Continue with Google* (or GitHub). You land on your dashboard; a JWT is stored and refreshed automatically.
 3. **Book a free session** — open *Crystal Bowl Meditation* → **Reserve your free spot** → it appears under **My bookings → Active**.
-4. **Book a paid session** — open *Full Moon Sound Bath* → **Book now** → Stripe Checkout (card `4242 4242 4242 4242`) → "Payment successful" → booking confirmed.
+4. **Book a paid session** — open *Full Moon Sound Bath* → **Book now** → Razorpay Checkout (test UPI `success@razorpay`) → "Payment successful" → booking confirmed.
 5. **Cancel** — in *My bookings*, **Cancel booking** → confirm → it moves to *Past & cancelled* and the seat is released.
 6. **Profile** — *Dashboard → Profile*: change name/bio and upload an avatar (stored in MinIO).
 7. **Become a creator** — click **Upgrade my account** → redirected to the session form.
@@ -299,7 +329,7 @@ Base URL `/api/`. Full interactive docs: **`/api/docs/`** (OpenAPI schema at `/a
 | Method & path | Auth | Description |
 | --- | --- | --- |
 | `GET /health/` | public | Liveness + DB check |
-| `GET /config/` | public | Which OAuth providers / Stripe are enabled (no secrets) |
+| `GET /config/` | public | Which OAuth providers / payment provider are enabled (no secrets) |
 | `POST /auth/google/` | public, throttled | `{credential}` → `{access, refresh, user}` |
 | `GET /auth/github/` | public, throttled | Returns GitHub authorize URL (signed state) |
 | `GET /auth/github/callback/` | public, throttled | GitHub redirect → 302 to SPA with JWTs |
@@ -313,9 +343,11 @@ Base URL `/api/`. Full interactive docs: **`/api/docs/`** (OpenAPI schema at `/a
 | `PATCH/DELETE /sessions/{id}/` | owner creator | Update / soft-cancel |
 | `GET /categories/` | public | Categories with counts |
 | `GET /bookings/?scope=active|past|all` | user | My bookings |
-| `POST /bookings/` | user, throttled | `{session}` → `{requires_payment, checkout_url?, booking}` |
+| `POST /bookings/` | user, throttled | `{session}` → `{requires_payment, payment?\|checkout_url?, booking}` |
 | `POST /bookings/{id}/cancel/` | owner | Cancel booking |
+| `POST /bookings/{id}/verify-payment/` | owner, throttled | Verify Razorpay signature → confirm booking |
 | `POST /bookings/{id}/confirm-payment/` | owner | Verify Stripe payment (webhook fallback) |
+| `POST /bookings/{id}/abandon/` | owner | Cancel a pending booking (payment window closed) |
 | `GET /creator/overview/` | creator | KPI stats + recent bookings |
 | `GET /creator/sessions/{id}/bookings/` | owner creator | Attendees of a session |
 | `POST /webhooks/stripe/` | Stripe signature | Confirm / cancel bookings |
@@ -346,7 +378,7 @@ cd backend && pip install -r requirements.txt
 POSTGRES_HOST=localhost DJANGO_SECRET_KEY=test python manage.py test
 ```
 
-Covers: profile updates & avatar limits, role escalation protection, JWT logout/blacklist, Google/GitHub endpoints, session CRUD ownership, past-date & capacity validation, booking rules (double booking, sold out, own session, past session), active/past scopes, cancellation, creator stats, Stripe checkout, confirm-payment and webhook events.
+Covers: profile updates & avatar limits, role escalation protection, JWT logout/blacklist, Google/GitHub endpoints, session CRUD ownership, past-date & capacity validation, booking rules (double booking, sold out, own session, past session), active/past scopes, cancellation, creator stats, Stripe checkout, confirm-payment and webhook events, Razorpay order creation, signature verification (valid / tampered / foreign order), provider API failure, no-provider rejection.
 
 ---
 
@@ -367,7 +399,7 @@ Covers: profile updates & avatar limits, role escalation protection, JWT logout/
 │   └── apps/
 │       ├── accounts/         # custom User, OAuth (Google/GitHub), JWT views, profile, permissions, tests
 │       ├── marketplace/      # Session model + catalog/CRUD + creator overview  (label: marketplace)
-│       └── bookings/         # Booking model, booking flow, Stripe service, webhook
+│       └── bookings/         # Booking model, booking flow, Razorpay + Stripe services, webhook
 └── frontend/
     ├── Dockerfile            # node build → nginx static
     ├── nginx.conf            # SPA fallback + asset caching

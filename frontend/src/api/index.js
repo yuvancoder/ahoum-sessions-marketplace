@@ -25,8 +25,10 @@ export const sessionsApi = {
 export const bookingsApi = {
   list: (scope = "active") => api.get("/bookings/", { params: { scope } }),
   create: (sessionId) => api.post("/bookings/", { session: sessionId }),
+  get: (id) => api.get(`/bookings/${id}/`),
   cancel: (id) => api.post(`/bookings/${id}/cancel/`),
   confirmPayment: (id) => api.post(`/bookings/${id}/confirm-payment/`),
+  verifyRazorpayPayment: (id, payload) => api.post(`/bookings/${id}/verify-payment/`, payload),
   abandon: (id) => api.post(`/bookings/${id}/abandon/`),
 };
 

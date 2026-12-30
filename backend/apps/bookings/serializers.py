@@ -30,6 +30,12 @@ class BookingCreateSerializer(serializers.Serializer):
     session = serializers.UUIDField()
 
 
+class RazorpayVerifySerializer(serializers.Serializer):
+    razorpay_order_id = serializers.CharField(max_length=255)
+    razorpay_payment_id = serializers.CharField(max_length=255)
+    razorpay_signature = serializers.CharField(max_length=512)
+
+
 class AttendeeSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     display_name = serializers.CharField()

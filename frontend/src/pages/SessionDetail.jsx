@@ -11,6 +11,7 @@ import { ErrorState } from "../components/States";
 import { useAuth } from "../context/AuthContext";
 import { useConfig } from "../context/ConfigContext";
 import { formatDuration, formatFullDateTime, formatPrice } from "../lib/format";
+import { openRazorpayCheckout } from "../lib/razorpay";
 
 const PENDING_BOOKING_KEY = "ahoum.pendingBookingId";
 
@@ -46,6 +47,26 @@ export default function SessionDetail() {
     setBooking(true);
     try {
       const { data } = await bookingsApi.create(session.id);
+      if (data.requires_payment && data.payment?.provider === "razorpay") {
+        sessionStorage.setItem(PENDING_BOOKING_KEY, data.booking.id);
+        openRazorpayCheckout(data.payment, session, user, {
+          onSuccess: async (response) => {
+            try {
+              await bookingsApi.verifyRazorpayPayment(data.booking.id, response);
+              sessionStorage.removeItem(PENDING_BOOKING_KEY);
+              navigate(`/booking/success?payment=razorpay&booking=${data.booking.id}`);
+            } catch (err) {
+              toast.error(parseError(err).message);
+            }
+          },
+          onDismiss: async () => {
+            sessionStorage.removeItem(PENDING_BOOKING_KEY);
+            await bookingsApi.abandon(data.booking.id).catch(() => {});
+            toast("Payment cancelled — your spot was not reserved.", { icon: "↺" });
+          },
+        });
+        return;
+      }
       if (data.requires_payment) {
         // Remember the booking so the success page can verify it (works even without webhooks)
         sessionStorage.setItem(PENDING_BOOKING_KEY, data.booking.id);
@@ -150,9 +171,9 @@ export default function SessionDetail() {
             </div>
             <div className="mt-6">{cta}</div>
             {!user && <p className="mt-3 text-center text-xs text-ink-muted">Sign in with Google or GitHub — it takes a few seconds.</p>}
-            {isPaid && config?.stripe_enabled && user && !isHost && !booked && (
+            {isPaid && (config?.payment_provider) && user && !isHost && !booked && (
               <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink-muted">
-                <CreditCard className="h-3.5 w-3.5" /> Secure checkout via Stripe
+                <CreditCard className="h-3.5 w-3.5" /> Secure checkout via {config.payment_provider === "razorpay" ? "Razorpay" : "Stripe"}
               </p>
             )}
           </div>

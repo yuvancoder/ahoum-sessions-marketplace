@@ -16,6 +16,7 @@ class ConfigSerializer(serializers.Serializer):
     stripe_enabled = serializers.BooleanField()
     stripe_publishable_key = serializers.CharField()
     currency = serializers.CharField()
+    payment_provider = serializers.CharField(allow_null=True, help_text='"razorpay", "stripe" or null when unconfigured')
 
 
 class GoogleLoginSerializer(serializers.Serializer):
