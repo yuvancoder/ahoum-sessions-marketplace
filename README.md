@@ -126,7 +126,7 @@ Open `.env` and at minimum set a real `DJANGO_SECRET_KEY`:
 python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
-OAuth and Stripe variables can stay empty for the first run (the UI hides buttons that aren't configured and shows a helpful notice).
+OAuth and payment variables can stay empty for the first run (the UI hides buttons that aren't configured and shows a helpful notice); add `GITHUB_*`, `GOOGLE_CLIENT_ID` or `RAZORPAY_*` when you have them.
 
 ### 2. Start everything with one command
 
@@ -248,7 +248,7 @@ For production, change `BACKEND_PUBLIC_URL`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGI
 
 Flow: `POST /api/bookings/` → backend creates a Razorpay **Order** (amount in paise) and returns only the **public** key id + order id → SPA opens Razorpay Checkout → on success the SPA calls `POST /api/bookings/{id}/verify-payment/` with `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature` → the backend recomputes `HMAC_SHA256(order_id + "|" + payment_id, key_secret)` and confirms the booking only if it matches. The key secret never leaves the server. No webhook setup is needed for the demo.
 
-Pay with test UPI (e.g. `success@razorpay`) or a test card (`4111 1111 1111 1111`, any future expiry, any CVV).
+In test mode pay with the UPI id `test@razorpay`, or a test card such as `4100 2800 0000 1007` (expiry `12 26`, CVV `123`), plus any mobile number. Live keys (`rzp_live_…`) are never used in the demo.
 
 ### Stripe (alternative)
 
@@ -312,7 +312,7 @@ Paste the access token into Swagger's **Authorize** button.
 1. **Browse** — open http://localhost. Search "sound", filter by *Sound Healing*, sort by price.
 2. **Sign in** — click *Sign in* → *Continue with Google* (or GitHub). You land on your dashboard; a JWT is stored and refreshed automatically.
 3. **Book a free session** — open *Crystal Bowl Meditation* → **Reserve your free spot** → it appears under **My bookings → Active**.
-4. **Book a paid session** — open *Full Moon Sound Bath* → **Book now** → Razorpay Checkout (test UPI `success@razorpay`) → "Payment successful" → booking confirmed.
+4. **Book a paid session** — open *Full Moon Sound Bath* → **Book now** → Razorpay Checkout (test UPI `test@razorpay`) → "Payment successful" → booking confirmed.
 5. **Cancel** — in *My bookings*, **Cancel booking** → confirm → it moves to *Past & cancelled* and the seat is released.
 6. **Profile** — *Dashboard → Profile*: change name/bio and upload an avatar (stored in MinIO).
 7. **Become a creator** — click **Upgrade my account** → redirected to the session form.
