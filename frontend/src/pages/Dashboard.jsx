@@ -33,7 +33,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      <div className="mt-8 inline-flex rounded-full border border-sand-200 bg-white p-1">
+      <div className="mt-8 inline-flex rounded-full border border-sand-200 bg-sand-100 p-1">
         {[
           ["bookings", "My bookings", Ticket],
           ["profile", "Profile", Camera],
@@ -101,7 +101,7 @@ function BookingsSection() {
           <button
             key={key}
             onClick={() => setScope(key)}
-            className={`badge border px-3.5 py-1.5 text-[13px] ${scope === key ? "border-ink bg-ink text-sand-50" : "border-sand-300 bg-white text-ink-soft"}`}
+            className={`badge border px-3.5 py-1.5 text-[13px] ${scope === key ? "border-saffron-500/70 bg-saffron-500/15 text-saffron-400" : "border-sand-300 bg-sand-100 text-ink-soft hover:border-saffron-500/50"}`}
           >
             {label}
           </button>
@@ -256,7 +256,7 @@ function ProfileSection() {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-sand-200 bg-white shadow-soft hover:bg-sand-100"
+              className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-sand-200 bg-sand-50 shadow-soft hover:bg-sand-100"
               aria-label="Change avatar"
             >
               <Camera className="h-4 w-4" />

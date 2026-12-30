@@ -23,7 +23,7 @@ export function Cover({ session, className = "h-44", showBadge = true }) {
         </div>
       )}
       <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
-        {showBadge && <span className="badge bg-white/90 text-ink backdrop-blur">{session.category_display}</span>}
+        {showBadge && <span className="badge border border-white/10 bg-black/60 text-ink backdrop-blur">{session.category_display}</span>}
         {session.is_sold_out && !session.is_past && <span className="badge bg-red-600 text-white">Sold out</span>}
         {session.is_past && <span className="badge bg-ink/80 text-white">Ended</span>}
       </div>

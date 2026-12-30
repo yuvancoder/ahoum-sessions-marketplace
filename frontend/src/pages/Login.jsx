@@ -91,9 +91,9 @@ export default function Login() {
             <div className="mt-6 rounded-xl border border-saffron-100 bg-saffron-50 p-4 text-sm text-ink-soft">
               <p className="flex items-center gap-2 font-semibold"><Info className="h-4 w-4 text-saffron-600" /> OAuth is not configured yet</p>
               <p className="mt-1.5 leading-relaxed">
-                Add <code className="rounded bg-white px-1">GOOGLE_CLIENT_ID</code> and/or{" "}
-                <code className="rounded bg-white px-1">GITHUB_CLIENT_ID</code> +{" "}
-                <code className="rounded bg-white px-1">GITHUB_CLIENT_SECRET</code> to <code className="rounded bg-white px-1">.env</code> and restart.
+                Add <code className="rounded bg-white/10 px-1">GOOGLE_CLIENT_ID</code> and/or{" "}
+                <code className="rounded bg-white/10 px-1">GITHUB_CLIENT_ID</code> +{" "}
+                <code className="rounded bg-white/10 px-1">GITHUB_CLIENT_SECRET</code> to <code className="rounded bg-white/10 px-1">.env</code> and restart.
                 See the README for step-by-step client setup.
               </p>
             </div>

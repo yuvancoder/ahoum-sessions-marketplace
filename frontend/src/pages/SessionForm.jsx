@@ -196,7 +196,7 @@ export default function SessionForm() {
 
           <div>
             <span className="label">Format</span>
-            <div className="inline-flex rounded-full border border-sand-200 bg-white p-1">
+            <div className="inline-flex rounded-full border border-sand-200 bg-sand-100 p-1">
               {[
                 [true, "Online", Video],
                 [false, "In person", MapPin],
@@ -237,7 +237,7 @@ export default function SessionForm() {
                   <span className="text-xs">Upload an image (optional)</span>
                 </span>
               )}
-              <span className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow-soft"><ImagePlus className="h-4 w-4" /></span>
+              <span className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-black/70 shadow-soft"><ImagePlus className="h-4 w-4" /></span>
             </button>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onPickCover} />
             <p className="mt-2 text-xs text-ink-muted">PNG, JPG or WEBP · up to 5 MB · stored on MinIO</p>

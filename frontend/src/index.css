@@ -9,12 +9,20 @@
   }
   body {
     @apply bg-sand-50 text-ink font-sans;
+    background-image:
+      radial-gradient(1200px 600px at 50% -10%, rgba(217, 169, 92, 0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(217, 169, 92, 0.04), transparent 60%);
+    background-attachment: fixed;
   }
   h1, h2, h3, h4 {
     @apply font-display tracking-tight;
   }
   ::selection {
-    @apply bg-saffron-100 text-ink;
+    @apply bg-saffron-500 text-sand-50;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
   }
 }
 
@@ -27,27 +35,26 @@
       focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 focus-visible:ring-offset-2
       disabled:cursor-not-allowed disabled:opacity-60;
   }
-  .btn-primary {
-    @apply btn bg-ink text-sand-50 hover:bg-ink-soft active:scale-[0.98];
-  }
+  .btn-primary,
   .btn-accent {
-    @apply btn bg-saffron-500 text-white hover:bg-saffron-600 active:scale-[0.98];
+    @apply btn bg-gradient-to-b from-[#EBCB84] to-[#D3A052] text-[#1A140B] shadow-glow
+      hover:from-[#F0D38F] hover:to-[#DDA95A] active:scale-[0.98];
   }
   .btn-ghost {
-    @apply btn border border-sand-300 bg-white/60 text-ink hover:border-ink/30 hover:bg-white;
+    @apply btn border border-sand-300 bg-white/[0.03] text-ink hover:border-saffron-500/60 hover:bg-white/[0.06];
   }
   .btn-danger {
-    @apply btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+    @apply btn border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20;
   }
   .btn-sm {
     @apply px-3.5 py-1.5 text-xs;
   }
   .card {
-    @apply rounded-2xl border border-sand-200 bg-white shadow-soft;
+    @apply rounded-2xl border border-sand-200 bg-sand-100/90 shadow-soft backdrop-blur;
   }
   .input {
-    @apply w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60
-      focus:border-saffron-400 focus:outline-none focus:ring-2 focus:ring-saffron-100;
+    @apply w-full rounded-xl border border-sand-300 bg-sand-50/80 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60
+      focus:border-saffron-500/70 focus:outline-none focus:ring-2 focus:ring-saffron-500/20;
   }
   .label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted;
@@ -60,11 +67,17 @@
   }
   .skeleton::after {
     content: "";
-    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/70 to-transparent;
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.05] to-transparent;
     animation: shimmer 1.4s infinite;
   }
   .link {
-    @apply font-medium text-saffron-600 underline-offset-2 hover:underline;
+    @apply font-medium text-saffron-500 underline-offset-2 hover:underline;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-muted;
+  }
+  .text-gold {
+    @apply bg-gradient-to-r from-[#F1D89C] via-[#DCAE63] to-[#C48F43] bg-clip-text text-transparent;
   }
 }
 

@@ -4,19 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: "#231E33", soft: "#3D3552", muted: "#6E6583" },
-        sand: { 50: "#FCFAF6", 100: "#F6EFE4", 200: "#ECE0CD", 300: "#DCC9AC" },
-        saffron: { 50: "#FDF4E6", 100: "#F9E3C3", 400: "#E5A44A", 500: "#D3862A", 600: "#B06A1B" },
-        sage: { 50: "#F0F4EE", 100: "#E0E9DC", 500: "#6F8F6A", 700: "#4C6A48" },
-        plum: { 100: "#EDE6F2", 500: "#7A5C8E", 700: "#553B66" },
+        // "ink" = foreground text (light on the dark Ahoum canvas)
+        ink: { DEFAULT: "#F4EEE4", soft: "#E3DACB", muted: "#A69C8C" },
+        // "sand" = background / surface / borders (50 = page, 100 = card, 200/300 = borders)
+        sand: { 50: "#0A0907", 100: "#14110D", 200: "#26201A", 300: "#3A3128" },
+        // "saffron" = Ahoum gold
+        saffron: { 50: "#1C160E", 100: "#2E2414", 400: "#E9C87F", 500: "#D9A95C", 600: "#C8954A" },
+        sage: { 50: "#121A14", 100: "#1B271E", 500: "#7FA588", 700: "#A8C6AE" },
+        plum: { 100: "#1F1826", 500: "#A98BC4", 700: "#CDB8E0" },
       },
       fontFamily: {
-        display: ["Fraunces", "Georgia", "serif"],
+        display: ["Inter Tight", "Inter", "system-ui", "sans-serif"],
         sans: ["Inter", "system-ui", "sans-serif"],
+        script: ["Sacramento", "cursive"],
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(35,30,51,0.06), 0 8px 24px -12px rgba(35,30,51,0.18)",
-        lift: "0 2px 4px rgba(35,30,51,0.06), 0 18px 40px -18px rgba(35,30,51,0.35)",
+        soft: "0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 30px -18px rgba(0,0,0,0.8)",
+        lift: "0 1px 0 rgba(255,255,255,0.04) inset, 0 24px 50px -20px rgba(0,0,0,0.9)",
+        glow: "0 10px 40px -8px rgba(217,169,92,0.45)",
       },
       keyframes: {
         shimmer: { "100%": { transform: "translateX(100%)" } },

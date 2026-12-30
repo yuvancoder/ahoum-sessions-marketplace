@@ -15,28 +15,46 @@ const SORTS = [
   { value: "-price", label: "Price: high to low" },
 ];
 
+/** Gold line emblem (coiled kundalini) used in the hero. */
+function Emblem() {
+  return (
+    <svg viewBox="0 0 64 64" className="h-16 w-16" fill="none" stroke="url(#g)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="64" y2="64">
+          <stop offset="0" stopColor="#F1D89C" />
+          <stop offset="1" stopColor="#C48F43" />
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="12" r="5" />
+      <path d="M32 17c-12 6-16 18-4 22 10 3 18-4 10-9-6-4-16 1-12 9 4 8 20 6 22 16" />
+      <path d="M14 56c8-6 28-6 36 0" />
+    </svg>
+  );
+}
+
 function Hero() {
   const { user } = useAuth();
   return (
     <section className="relative isolate overflow-hidden">
-      <img src="/hero.jpg" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/85 via-ink/60 to-ink/10" />
-      <div className="container-page py-20 sm:py-28">
-        <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium text-sand-100 backdrop-blur">
-          <span className="h-1.5 w-1.5 rounded-full bg-saffron-400" /> Spiritual wellbeing sessions, on your schedule
-        </p>
-        <h1 className="max-w-2xl text-4xl font-semibold leading-[1.08] text-sand-50 sm:text-6xl">
-          Find a practice that brings you home.
+      <img src="/hero-dark.jpg" alt="" className="absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-80" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.25),rgba(10,9,7,0.9)_75%)]" />
+      <div className="container-page flex flex-col items-center py-20 text-center sm:py-28">
+        <div className="mb-10 grid h-36 w-36 place-items-center rounded-full border border-saffron-500/30 bg-[radial-gradient(circle,rgba(217,169,92,0.16),transparent_70%)] shadow-glow">
+          <Emblem />
+        </div>
+        <p className="eyebrow mb-6">Your growth &amp; wellness companion</p>
+        <h1 className="max-w-4xl text-5xl font-bold leading-[1.04] tracking-tight text-ink sm:text-7xl">
+          Find clarity, then move forward <span className="text-gold">with intention.</span>
         </h1>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-sand-100/90 sm:text-lg">
-          Meditation, breathwork, sound healing, astrology and more. Book a session with a guide you trust and arrive exactly where you need to be.
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
+          Meditation, breathwork, sound healing and astrology with guides you trust. Book a session and arrive exactly where you need to be.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#sessions" className="btn-accent">
-            Browse sessions <ArrowRight className="h-4 w-4" />
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <a href="#sessions" className="btn-accent h-14 rounded-full px-9 text-base">
+            Get Started <ArrowRight className="h-4 w-4" />
           </a>
           {!user && (
-            <Link to="/login" className="btn border border-white/30 bg-white/10 text-sand-50 backdrop-blur hover:bg-white/20">
+            <Link to="/login" className="btn-ghost h-14 rounded-full px-7 text-base">
               Sign in to book
             </Link>
           )}
@@ -126,7 +144,7 @@ export default function Home() {
       <Hero />
 
       <section id="sessions" className="container-page -mt-10 scroll-mt-24">
-        <div className="card p-4 sm:p-5">
+        <div className="card p-4 sm:p-5 lg:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
             <label className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -146,7 +164,7 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => updateFilter("online", filters.online ? "" : "1")}
-                className={`btn-ghost btn-sm ${filters.online ? "!border-ink !bg-ink !text-sand-50" : ""}`}
+                className={`btn-ghost btn-sm ${filters.online ? "!border-saffron-500/70 !bg-saffron-500/15 !text-saffron-400" : ""}`}
                 aria-pressed={Boolean(filters.online)}
               >
                 Online only
@@ -233,7 +251,7 @@ function Chip({ active, onClick, children, count }) {
     <button
       onClick={onClick}
       className={`badge shrink-0 border px-3.5 py-1.5 text-[13px] transition ${
-        active ? "border-ink bg-ink text-sand-50" : "border-sand-300 bg-white text-ink-soft hover:border-ink/30"
+        active ? "border-saffron-500/70 bg-saffron-500/15 text-saffron-400" : "border-sand-300 bg-sand-100 text-ink-soft hover:border-saffron-500/50"
       }`}
     >
       {children}
