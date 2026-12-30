@@ -4,15 +4,15 @@ A full-stack marketplace where people sign in with **Google or GitHub OAuth**, b
 
 Built for the Ahoum SpiritualTech Full-Stack Developer Intern assignment.
 
-> **Demo video:** [YouTube](https://youtu.be/yv0BfHh3e-8) · [Google Drive (backup)](https://drive.google.com/file/d/1jRUIvZByVqJDKvXuoRyQJbGvtPv7ddJT/view?usp=sharing) · **Live flow:** GitHub OAuth → session → Razorpay Checkout (test mode) → booking confirmed
+> **Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/1jRUIvZByVqJDKvXuoRyQJbGvtPv7ddJT/view?usp=sharing) · **Live flow:** GitHub OAuth → session → Razorpay Checkout (test mode) → booking confirmed
 
 ## Demo video
 
 Recorded end to end: browse the catalog → open a session → sign in with GitHub OAuth → book with Razorpay Checkout (test mode) → payment signature verified on the backend → booking confirmed in My Dashboard.
 
-[![Watch the demo video](docs/demo-video.jpg)](https://youtu.be/yv0BfHh3e-8)
+[![Watch the demo video on Google Drive](docs/demo-video.jpg)](https://drive.google.com/file/d/1jRUIvZByVqJDKvXuoRyQJbGvtPv7ddJT/view?usp=sharing)
 
-**[Watch on YouTube](https://youtu.be/yv0BfHh3e-8)** · [Backup on Google Drive](https://drive.google.com/file/d/1jRUIvZByVqJDKvXuoRyQJbGvtPv7ddJT/view?usp=sharing)
+**[Watch the demo video on Google Drive](https://drive.google.com/file/d/1jRUIvZByVqJDKvXuoRyQJbGvtPv7ddJT/view?usp=sharing)**
 
 | Layer | Technology |
 | --- | --- |
